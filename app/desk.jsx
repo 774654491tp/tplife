@@ -1,10 +1,12 @@
 'use client'
+import Recruitment from './recruitment.jsx'
+import './recruitment.css'
 import {useState as state,useEffect,useRef} from 'react'
 import {BookOpen,ChartNoAxesCombined,CalendarDays,Settings,Bell,Plus,Target,Check,Clock3,BriefcaseBusiness,Flame,Search,ExternalLink,SquarePen,Trash2,ChevronLeft,ChevronRight,X,Timer,Pause,Play,RotateCcw,FileDown,NotebookPen,ClipboardCheck,LibraryBig,Flag,CalendarClock,Ellipsis,AlarmClock,SlidersHorizontal,FolderOpen,CloudCheck,ScrollText,PenLine} from 'lucide-react'
 import {subjects,phases,kinds,majors,education,identity,certificates,other,empty,qualify,samples,ymd,shift,dow,dayTasks,left,status,upcoming} from './core.mjs'
 const num=n=>String(n).padStart(2,'0'),md=s=>+s.slice(5,7)+'月'+(+s.slice(-2))+'日',duration=n=>(n>=60?Math.floor(n/60)+'小时':'')+(n%60||!n?n%60+'分钟':''),days='一二三四五六日'
 const uid=()=>crypto.randomUUID()
-const tabs=['今日计划','学习记录','岗位库'],icons=[CalendarDays,ChartNoAxesCombined,BriefcaseBusiness]
+const tabs=['今日计划','学习记录','岗位库','全国招录'],icons=[CalendarDays,ChartNoAxesCombined,BriefcaseBusiness,Search]
 const opts=a=>a.map(k=><option key={k}>{k}</option>)
 const safe=url=>/^https?:\/\//i.test(url||'')
 const subjectIcon=s=>{let n=subjects.indexOf(s),Icon=[ChartNoAxesCombined,Target,BookOpen,PenLine][n%4]||NotebookPen;return <span className={'glyph g'+(n%4)}><Icon size={22}/></span>}
@@ -67,7 +69,7 @@ export default function Desk(){
  if(!z.unit.trim()||!z.title.trim())return err('请填写单位和岗位')
  if(z.start&&z.end&&z.start>z.end||z.from&&z.to&&z.from>z.to)return err('日期顺序有误，请核对。')
  if(z.url&&!safe(z.url))return err('请填写以 https:// 或 http:// 开头的公告网址。')
- if(d.jobs.some(j=>j.id!==v.id&&j.unit===z.unit&&j.kind===z.kind&&j.year===z.year&&((z.code&&j.code===z.code)||(!z.code&&!j.code&&z.title===j.title))))return err('已存在相同年度和单位的岗位，请检查岗位代码。')
+ if(d.jobs.some(j=>j.id!==v.id&&j.unit===z.unit&&j.kind===z.kind&&j.year===z.year&&((z.code&&j.code===z.code)||(!z.code&&!j.code&&z.title===j.title&&z.city===j.city))))return err('已存在相同年度和单位的岗位，请检查岗位代码。')
  return commit({jobs:up('jobs',row)},'岗位已保存',()=>{if(!v.id)query({})})
  }
  }
@@ -129,7 +131,7 @@ export default function Desk(){
  const buttons=['确认删除','学习任务','记录学习','岗位信息','备考设置'].includes(kind)
  return <><header><div className="shell nav"><button className="brand" onClick={()=>{pick('');go(0)}}><img src="/favicon.svg" alt=""/>上岸日历</button><nav>{tabs.map((t,i)=>{const Icon=icons[i];return <button className={tab===i?'active':''} key={t} onClick={()=>go(i)}><Icon/>{t}</button>})}</nav>
  <div className="actions">{timer&&<button className="text" onClick={start}>{timeString}</button>}<button aria-label="提醒中心" className={'notify '+(alerts.some(a=>a.s<=shift(today,7))||!daily(today).length?'new':'')} onClick={()=>open('提醒中心')}><Bell/></button><button aria-label="备考设置" onClick={()=>open('备考设置',p)}><Settings/></button></div></div></header>
- <main className="shell">{[home,history,jobs][tab]()}<footer><CloudCheck/>{busy?'正在保存':'已保存至个人账户'}<a target="_blank" rel="noreferrer" href="https://chatgpt.com/space/page_9b4acd8b02608191ac15c2418a3fad31">年度转型计划<ExternalLink/></a></footer></main>
+ <main className="shell">{tab===3?<Recruitment now={now} prefs={p} saved={d.jobs} add={j=>open('岗位信息',j)}/>: [home,history,jobs][tab]()}<footer><CloudCheck/>{busy?'正在保存':'已保存至个人账户'}<a target="_blank" rel="noreferrer" href="https://chatgpt.com/space/page_9b4acd8b02608191ac15c2418a3fad31">年度转型计划<ExternalLink/></a></footer></main>
  {toast&&<div role="status" className="toast">{toast}</div>}
  {modal&&<dialog ref={native} onCancel={e=>{e.preventDefault();close()}}><div className="row title"><h2>{v.id&&buttons?'编辑'+(kind==='记录学习'?'学习记录':kind):kind}</h2><button aria-label="关闭" onClick={close}><X/></button></div>
  <form key={kind} onSubmit={submit}>

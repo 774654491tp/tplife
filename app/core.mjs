@@ -1,6 +1,6 @@
 export const subjects=['资料分析','判断推理','言语理解','数量关系','常识与政治理论','申论','职测','综合应用能力','综合知识','行测模考','事业编模考','面试','选岗与复盘','其他']
 export const phases=['关注中','准备报名','已报名','已缴费','待笔试','待面试','已录用','已结束','已放弃']
-export const kinds=['国考','省考','事业单位']
+export const kinds=['国考','省考','事业单位','央企','地方国企']
 export const majors=['待核实','专业不限','轮机工程','交通运输类（目录含轮机工程）','工学门类','仅计算机类','其他专业不符']
 export const education=['待核实','本科及学士可报','大专及以上且无学位限制','须硕士及以上','其他学历不符']
 export const identity=['待核实','社会人员可报','仅限应届','限特定身份']
@@ -14,7 +14,12 @@ export function qualify(j,p){
  }
  if(j.age==='不符合')fail.push('年龄不符')
  else if(j.age!=='符合'){
- if(!j.from&&!j.to)check.push('出生区间')
+ if(!j.from&&!j.to&&j.under&&j.end){
+ const born=Number(p.birthday?.slice(0,4)||p.year)
+ if(j.start&&Number(j.start.slice(0,4))-born-1>j.under)fail.push('年龄不符')
+ else if(Number(j.end.slice(0,4))-born>=j.under)check.push('年龄计算基准日')
+ }
+ else if(!j.from&&!j.to)check.push('出生区间')
  else{
  const y=p.birthday?.slice(0,4)||String(p.year)
  const lo=p.birthday||y+'-01-01',hi=p.birthday||y+'-12-31'

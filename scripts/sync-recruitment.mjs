@@ -1,10 +1,7 @@
 // Only send the transient Sites credential to this project's fixed live origin.
 import {readFileSync} from 'node:fs'
 import {createInterface} from 'node:readline'
-const target = process.env.LIFE_RECRUITMENT_URL
-if (!target || new URL(target).protocol !== 'https:' || new URL(target).pathname !== '/api/recruitment') {
-  throw Error('Set LIFE_RECRUITMENT_URL to the trusted HTTPS endpoint of your own site')
-}
+const target='https://shangan-study-27-cc81.pebblydugong64.chatgpt.site/api/recruitment'
 const path=process.argv[2]
 const body=path?JSON.stringify(JSON.parse(readFileSync(path,'utf8'))):undefined
 const input=process.stdin

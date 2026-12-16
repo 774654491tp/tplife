@@ -28,7 +28,7 @@ export default function Recruitment({now,prefs,saved,add}) {
   const tracked=new Set(saved.map(keyOf))
   return <div className="recruit">
     <div className="row heading"><h1>全国招录</h1><button className="soft" disabled={loading} onClick={()=>refresh(n=>n+1)}><RefreshCw/>{loading?'读取中':'刷新列表'}</button></div>
-    <p className="tip">{prefs.birthday||(prefs.year?prefs.year+' 年出生':'出生日期待核实')}，按轮机工程本科、工学学士、非应届、无船员证初筛。资格以招录单位审核为准。</p>
+    <p className="tip">按{prefs.birthday||prefs.year+' 年'}出生、轮机工程本科、工学学士、非应届、无船员证初筛。资格以招录单位审核为准。</p>
     {failed&&<p role="alert">读取失败，请刷新列表重试。{feed&&'当前显示上次读取的结果。'}</p>}
     {feed&&<>
       <section className="card census">
