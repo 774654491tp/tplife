@@ -1,0 +1,27 @@
+[Unit]
+Description=Shangan calendar (SSH tunnel only)
+After=network.target
+StartLimitIntervalSec=120
+StartLimitBurst=4
+
+[Service]
+Type=simple
+User=shangan-life
+Group=shangan-life
+WorkingDirectory=/var/lib/shangan-life
+StateDirectory=shangan-life
+StateDirectoryMode=0700
+UMask=0077
+EnvironmentFile=-/etc/shangan-life.env
+ExecStart=/usr/bin/java -Xms96m -Xmx384m -XX:+ExitOnOutOfMemoryError -Dfile.encoding=UTF-8 -jar /opt/shangan-life/life.jar --server.address=127.0.0.1 --server.port=18080
+Restart=on-failure
+RestartSec=5s
+TimeoutStopSec=40s
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+NoNewPrivileges=true
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target
