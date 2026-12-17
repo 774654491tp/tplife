@@ -26,10 +26,10 @@ public class RecruitmentController {
     }
 
     @PostMapping(consumes = "application/json")
-    public Map<String, Object> update(@RequestHeader(value = "x-recruitment", defaultValue = "") String marker,
-                                      @RequestHeader(value = "Origin", required = false) String origin,
+    public Map<String, Object> update(@RequestAttribute("account") Account account,
+                                      @RequestHeader(value = "x-recruitment", defaultValue = "") String marker,
                                       @RequestBody JsonNode input) throws IOException {
-        if (origin != null || !"1".equals(marker)) throw new ResponseStatusException(FORBIDDEN);
+        if (!account.admin() || !"1".equals(marker)) throw new ResponseStatusException(FORBIDDEN);
         if (input.toString().length() > 400000 || input.path("jobs").size() > 80)
             throw new ResponseStatusException(PAYLOAD_TOO_LARGE);
         try {

@@ -28,9 +28,9 @@ public class PlanController {
     }
 
     @GetMapping
-    public ResponseEntity<ObjectNode> read() throws JsonProcessingException {
-        var row = db.queryForObject("SELECT revision, payload FROM study_plan WHERE id=1",
-                (rs, i) -> new Snapshot(rs.getLong(1), rs.getString(2)));
+    public ResponseEntity<ObjectNode> read(@RequestAttribute("account") Account account) throws JsonProcessingException {
+        var row = db.queryForObject("SELECT revision, payload FROM study_plan WHERE id=?",
+                (rs, i) -> new Snapshot(rs.getLong(1), rs.getString(2)), account.id());
         ObjectNode result = json.createObjectNode().put("rev", row.revision());
         if (row.payload() != null) {
             result.set("data", json.readTree(row.payload()));
@@ -39,7 +39,8 @@ public class PlanController {
     }
 
     @PostMapping(consumes = "application/json")
-    public Map<String, Long> write(@RequestHeader(value = "x-plan", defaultValue = "") String marker,
+    public Map<String, Long> write(@RequestAttribute("account") Account account,
+                                   @RequestHeader(value = "x-plan", defaultValue = "") String marker,
                                    @RequestBody JsonNode request) {
         if (!"1".equals(marker)) throw new ResponseStatusException(FORBIDDEN);
         JsonNode rev = request.path("rev");
@@ -58,8 +59,8 @@ public class PlanController {
         if (payload.getBytes(StandardCharsets.UTF_8).length > 1_600_000)
             throw new ResponseStatusException(PAYLOAD_TOO_LARGE);
         // Compare and increment inside the same statement, including the first save.
-        int changed = db.update("UPDATE study_plan SET revision=revision+1, payload=? WHERE id=1 AND revision=?",
-                payload, rev.longValue());
+        int changed = db.update("UPDATE study_plan SET revision=revision+1, payload=? WHERE id=? AND revision=?",
+                payload, account.id(), rev.longValue());
         if (changed == 0) throw new ResponseStatusException(CONFLICT);
         return Map.of("rev", rev.longValue() + 1);
     }

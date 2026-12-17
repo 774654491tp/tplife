@@ -1,0 +1,19 @@
+.account-page{min-height:100dvh;display:grid;place-items:center;padding:32px 18px;background:#edf6ef url(/ridge.svg) center bottom / 100% auto no-repeat}
+.account-card,.profile-dialog{width:min(100%,420px)}
+.account-card{border-radius:24px;box-shadow:0 14px 54px #143d301c;padding:clamp(24px,5vw,38px);background:white;border:1px solid var(--line)}
+.account-card .brand{display:flex;align-items:center;color:var(--ink);font-size:19px;margin-bottom:26px}
+.account-card h1{font-size:28px}
+.account-card p,.profile-body p{font-size:15px;color:var(--muted);margin-top:6px}
+.credentials,.profile-body{display:grid;gap:16px}
+.profile-body{padding:24px;overflow-wrap:anywhere}
+.account-card .credentials{margin-top:24px}
+.credentials label,.job-import{font-size:15px;font-weight:500}
+.credentials input,.job-import input{display:block;margin-top:6px;width:100%;font-size:16px}
+.credentials .primary{margin-top:5px}
+.credentials p[role=alert]{color:#a13b2b;margin:0}
+.nav .actions .profile-dialog button{width:auto;height:auto}
+.nav .actions .profile-dialog .primary{width:100%}
+.nav .actions .profile-dialog .text{min-height:40px}
+@media(max-width:1120px){.nav nav{gap:8px}.nav .actions{gap:2px}.nav .actions button{width:32px}}
+@media(min-width:791px) and (max-width:960px){.nav nav{gap:3px}.nav .actions .text{font-size:12px}}
+@media(max-width:420px){.brand{gap:6px}.nav .brand{font-size:17px}.nav .actions .text{font-size:12px;padding:2px}.nav nav{gap:0}}

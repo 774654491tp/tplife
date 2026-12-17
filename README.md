@@ -9,13 +9,20 @@
 3. 运行右上角的 `LifeApplication` 配置，或打开 [LifeApplication.java](src/main/java/cn/shangan/life/LifeApplication.java)，点击 main 方法旁的绿色运行按钮。工作目录设为项目根目录。
 4. 看到 `Started LifeApplication` 后访问 [本地首页](http://127.0.0.1:8080/)。如端口已被占用，在运行配置的 Program arguments 填写 `--server.port=8081` 并改用该端口。
 
+## 登录与账号隔离
+
+- 注册后自动登录。用户名支持 2～32 位中文、字母、数字和下划线，英文字母不区分大小写。密码为 8～128 个字符。点击右上角的「我的账号」修改密码或退出。改密会使该账号的其他会话失效。
+- 每个账号独立保存学习计划、记录、个人设置、收藏和导入的备份。全国招录列表共享，只有管理员可以在「我的账号」上传岗位更新。管理员没有读取其他人学习记录的接口。
+- 初次部署可通过环境变量 LIFE_ADMIN_PASSWORD 设置独立的管理员初始密码，启动后移除该变量。也可使用工作目录下 data/admin.initial.hash 中的预生成哈希。请勿将初始密码或哈希提交到 Git。第一次使用 admin 登录时须修改密码，后续启动不会重置。未配置时不会创建管理员，账号名和原数据仍保留。
+- 旧版 H2 数据库的第 1 条计划记录自动归属管理员。升级前请停服备份。使用 SSH 隧道访问时，浏览器登录与 SSH 连接是两个独立步骤。不要向他人提供服务器的 SSH 密码。
+
 ## 数据和岗位更新
 
-- 默认只监听本机回环地址，单人使用，未加账号鉴权。不要将本地服务暴露到公网。首次启动自动创建 `data/life.mv.db`，重启后保留。备份整个数据库前先停服。
+- 默认只监听本机回环地址，使用服务端会话鉴权。不要将本地服务暴露到公网。首次启动自动创建 `data/life.mv.db`，重启后保留。备份整个数据库前先停服。
 - 本地计划与线上计划各自独立。需要迁移时，在原站的「备考设置」中导出全部记录，打开本地「备考设置」选择 JSON 文件并确认。导入会替换本地计划、学习记录、设置和收藏，建议先导出本地备份。
 - 全国招录内置 2026-12-16 的 4 个岗位快照，过期自动隐藏。自动检索需另行配置云端任务。默认本地不联网，刷新列表重新读取本地数据。
 - 可选同步方式为提供自己站点的受信 HTTPS 接口 `LIFE_RECRUITMENT_URL`（以 `/api/recruitment` 结尾）及对应的服务凭据 `LIFE_RECRUITMENT_TOKEN`。不要将凭据写进仓库或共享运行配置。启动后及每天北京时间 08:30，程序只读取原站的岗位快照并替换本地全国招录列表。失败保留当前数据，不同步个人计划。时间可在 [application.properties](src/main/resources/application.properties) 中调整。
-- 离线也可通过本机程序向 `POST /api/recruitment` 提交 JSON，使用请求头 `Content-Type: application/json` 和 `x-recruitment: 1`。提供 summary 和 jobs 数组，单批最多 80 岗。字段参考 [岗位快照](src/main/resources/recruitment-seed.json)，去掉过期岗位，key 和 checked 会自动生成。传 closed 数组按 key 移除岗位。此接口不接受浏览器来源请求。
+- 管理员可在「我的账号」选择 JSON 文件更新岗位。提供 summary 和 jobs 数组，单批最多 80 岗。字段参考 [岗位快照](src/main/resources/recruitment-seed.json)。可通过 closed 数组按 key 移除岗位。调用写接口时需要管理员会话、登录响应中的 csrf 值作为 X-Life 请求头，以及 x-recruitment 请求头值 1。
 
 ## 命令行与开发
 

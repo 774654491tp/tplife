@@ -18,10 +18,10 @@ function calendar(events){
  for(let [i,[date,name]] of events.entries())s+=['BEGIN:VEVENT','UID:'+stamp+'-'+i+'@examdesk','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z','DTSTART;TZID=Asia/Shanghai:'+date.replace(/[-:]/g,'')+'00','DURATION:PT30M','SUMMARY:'+name.replace(/[,;\\\n\r]/g,' '),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:备考提醒','TRIGGER:-PT10M','END:VALARM','END:VEVENT',''].join('\r\n')
  saveFile(s+'END:VCALENDAR\r\n','上岸日历提醒.ics','text/calendar;charset=utf-8')
 }
-export default function Desk({local=false}){
+export default function Desk({local=false,account,accountButton,expire}){
  const [d,set]=state(empty),[rev,version]=state(-1),[busy,wait]=state(false),[error,err]=state(''),[toast,say]=state(''),[tab,go]=state(0),[date,pick]=state(''),[now,tick]=state(0),[modal,show]=state(null),[timer,clock]=state(null),[q,query]=state({}),[subject,sub]=state(''),[period,range]=state('本周')
  const native=useRef(),msg=useRef()
- async function read(){try{let res=await fetch('/api/plan',{cache:'no-store'});if(!res.ok)throw Error();let t=await res.json();set(t.data||empty);version(t.rev);err('')}catch{err(local?'请检查本地 Spring Boot 服务是否已启动。':'读取失败，请检查网络或登录状态后重试。')}}
+ async function read(){try{let res=await fetch('/api/plan',{cache:'no-store'});if(local&&[401,403].includes(res.status))return expire();if(!res.ok)throw Error();let t=await res.json();set(t.data||empty);version(t.rev);err('')}catch{err(local?'请检查本地 Spring Boot 服务是否已启动。':'读取失败，请检查网络或登录状态后重试。')}}
  async function restore(event){
    const file=event.target.files?.[0]
    event.target.value=''
@@ -45,8 +45,8 @@ export default function Desk({local=false}){
  function close(){if(!busy){show(null);err('')}}
  async function commit(patch,text='已保存',finish){
  if(busy||rev<0)return;wait(true);err('')
- try{let data={...d,...patch},r=await fetch('/api/plan',{method:'POST',headers:{'Content-Type':'application/json','x-plan':'1'},body:JSON.stringify({rev,data})})
- if(!r.ok)throw Error(r.status===409?'其他页面已有更新。请刷新后重试。':r.status===413?'记录空间不足，请先导出备份。':'保存失败，请检查连接后重试。')
+ try{let data={...d,...patch},r=await fetch('/api/plan',{method:'POST',headers:{'Content-Type':'application/json','x-plan':'1',...(account?{'X-Life':account.csrf}:{})},body:JSON.stringify({rev,data})})
+ if(local&&[401,403].includes(r.status))return expire();if(!r.ok)throw Error(r.status===409?'其他页面已有更新。请刷新后重试。':r.status===413?'记录空间不足，请先导出备份。':'保存失败，请检查连接后重试。')
  version((await r.json()).rev);set(data);show(null);flash(text);finish?.()
  }catch(e){err(e.message||'暂时无法保存')}finally{wait(false)}
  }
@@ -104,7 +104,7 @@ export default function Desk({local=false}){
  const ring=(val,max,cap)=> <div className="ring" style={{background:'conic-gradient(#187459 '+Math.min(100,val/max*100)+'%,#eaf0ec 0)'}}><div><strong>{Math.round(val/max*100)}%</strong><small>{cap}</small></div></div>
  function home(){return <>
  <section className="hero"><div className="date"><CalendarDays/>{today.slice(0,4)}年{md(today)}　星期{days[dow(today)]}</div>
- <h1>{+new Date(now+28800000).getUTCHours()<12?'早上好':new Date(now+28800000).getUTCHours()<18?'下午好':'晚上好'}，备考人</h1>
+ <h1>{+new Date(now+28800000).getUTCHours()<12?'早上好':new Date(now+28800000).getUTCHours()<18?'下午好':'晚上好'}，{account?.username||'备考人'}</h1>
  <p>{daily(today).length?'今天已学 '+duration(sum(daily(today)))+'，每一步都算数。':dayTasks(d,today).length?'今天有 '+dayTasks(d,today).length+' 项学习任务，从第一项开始吧。':'今天是休整日，可以复盘错题或看看新岗位。'}</p>
  <div className="actions"><button className="primary" onClick={()=>log({date:today})}><Plus/>记录学习</button><button className="white" onClick={start}><Timer/>{timer?timeString:'专注计时'}</button></div></section>
  <div className="cols"><section className="card main"><div className="row"><h2>{at===today?'今日任务':md(at)+'任务'}<em>{done} / {tasks.length}</em></h2><button className="text" onClick={()=>open('学习任务',{date:at})}><Plus/>添加任务</button></div>
@@ -146,8 +146,8 @@ export default function Desk({local=false}){
  <section className="card rest"><h2>查找招录公告</h2><div className="links">{[['国家公务员局','www.scs.gov.cn'],['广西人事考试网','www.gxpta.com.cn'],['甘肃组工网','www.gszg.gov.cn'],['柳州市人社局','rsj.liuzhou.gov.cn'],['武威市政府','www.gswuwei.gov.cn']].map(([n,u])=><a key={u} href={'https://'+u+'/'} target="_blank" rel="noreferrer">{n}<ExternalLink/></a>)}</div></section></>}
  const buttons=['确认删除','学习任务','记录学习','岗位信息','备考设置'].includes(kind)
  return <><header><div className="shell nav"><button className="brand" onClick={()=>{pick('');go(0)}}><img src="/favicon.svg" alt=""/>上岸日历</button><nav>{tabs.map((t,i)=>{const Icon=icons[i];return <button className={tab===i?'active':''} key={t} onClick={()=>go(i)}><Icon/>{t}</button>})}</nav>
- <div className="actions">{timer&&<button className="text" onClick={start}>{timeString}</button>}<button aria-label="提醒中心" className={'notify '+(alerts.some(a=>a.s<=shift(today,7))||!daily(today).length?'new':'')} onClick={()=>open('提醒中心')}><Bell/></button><button aria-label="备考设置" onClick={()=>open('备考设置',p)}><Settings/></button></div></div></header>
- <main className="shell">{tab===3?<Recruitment now={now} prefs={p} saved={d.jobs} add={j=>open('岗位信息',j)}/>: [home,history,jobs][tab]()}<footer><CloudCheck/>{busy?'正在保存':local?'本地版 · 数据保存在此电脑':'已保存至个人账户'}</footer></main>
+ <div className="actions">{timer&&<button className="text" onClick={start}>{timeString}</button>}<button aria-label="提醒中心" className={'notify '+(alerts.some(a=>a.s<=shift(today,7))||!daily(today).length?'new':'')} onClick={()=>open('提醒中心')}><Bell/></button><button aria-label="备考设置" onClick={()=>open('备考设置',p)}><Settings/></button>{accountButton}</div></div></header>
+ <main className="shell">{tab===3?<Recruitment now={now} prefs={p} saved={d.jobs} add={j=>open('岗位信息',j)}/>: [home,history,jobs][tab]()}<footer><CloudCheck/>{busy?'正在保存':account?'已保存至 '+account.username:'已保存至个人账户'}</footer></main>
  {toast&&<div role="status" className="toast">{toast}</div>}
  {modal&&<dialog ref={native} onCancel={e=>{e.preventDefault();close()}}><div className="row title"><h2>{v.id&&buttons?'编辑'+(kind==='记录学习'?'学习记录':kind):kind}</h2><button aria-label="关闭" onClick={close}><X/></button></div>
  <form key={kind} onSubmit={submit}>

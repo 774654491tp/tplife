@@ -62,8 +62,8 @@ systemctl start shangan-life.service
 url=http://127.0.0.1:18080
 for attempt in {1..60}; do
     if curl -fs --max-time 3 "$url/" >/dev/null &&
-       curl -fs --max-time 3 "$url/api/plan" >/dev/null &&
-       curl -fs --max-time 3 "$url/api/recruitment" >/dev/null; then
+       [[ $(curl -s --max-time 3 -o /dev/null -w '%{http_code}' "$url/api/plan") == 401 ]] &&
+       [[ $(curl -s --max-time 3 -o /dev/null -w '%{http_code}' "$url/api/recruitment") == 401 ]]; then
         systemctl enable shangan-life.service
         ss -ltnH 'sport = :18080'
         systemctl is-active shangan-life.service

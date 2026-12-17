@@ -49,10 +49,8 @@ try {
             }
             if ($_ -eq 'TUNNEL_READY') {
                 $url = 'http://127.0.0.1:18080'
-                $plan = Invoke-RestMethod "$url/api/plan" -TimeoutSec 12
-                $jobs = Invoke-RestMethod "$url/api/recruitment" -TimeoutSec 12
                 $homepage = Invoke-WebRequest "$url/" -UseBasicParsing -TimeoutSec 12
-                Write-DeployStatus "Verified HTTP $($homepage.StatusCode), revision $($plan.rev), logs $($plan.data.logs.Count), saved jobs $($plan.data.jobs.Count), listings $($jobs.jobs.Count)"
+                Write-DeployStatus "Verified HTTP $($homepage.StatusCode). Sign in to access private data."
                 Write-DeployStatus "Visit $url/ - Leave this window open. Ctrl+C stops only the tunnel."
             }
         }
