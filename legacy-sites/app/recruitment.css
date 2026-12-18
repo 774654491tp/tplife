@@ -1,0 +1,13 @@
+.recruit .census{margin:20px 0}
+.recruit-types,.recruit-counts{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0}
+.recruit-types button{padding:7px 14px;background:#f3f6f4;font-size:15px}
+.recruit-types button[aria-pressed=true]{background:var(--ink);color:white}
+.recruit-counts{display:grid;grid-template-columns:repeat(4,1fr)}
+.recruit-counts button{align-items:flex-start;flex-direction:column;padding:16px 20px;border:1px solid var(--line);font-size:15px;color:#45635b}
+.recruit-counts button[aria-pressed=true]{background:var(--pale);border-color:#86b49d}
+.recruit-counts b{font-size:30px;color:var(--ink);line-height:1.2}
+.recruit-counts button:last-child b,.recruit .urgent{color:#a74721}
+.recruit article{overflow-wrap:anywhere}
+.recruit .caption{line-height:1.8}
+@media(min-width:791px) and (max-width:1060px){.nav nav{gap:6px}.nav nav button{font-size:14px;padding:0 4px}.nav nav button svg{display:none}}
+@media(max-width:640px){.recruit-counts{grid-template-columns:repeat(2,1fr)}.recruit-types button{font-size:14px;padding:7px 10px}.recruit-counts button{padding:12px 16px}.recruit .actions{gap:6px}.nav nav{gap:0}.nav nav button{padding:0 2px}.recruit .search{width:100%}}

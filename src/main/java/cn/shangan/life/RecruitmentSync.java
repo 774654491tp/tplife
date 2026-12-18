@@ -15,14 +15,14 @@ import java.time.Duration;
 @Component
 public class RecruitmentSync {
     private static final Logger log = LoggerFactory.getLogger(RecruitmentSync.class);
-    private final String endpoint;
+    private static final URI SOURCE = URI.create(
+            "https://shangan-study-27-cc81.pebblydugong64.chatgpt.site/api/recruitment");
     private final RecruitmentService service;
     private final ObjectMapper mapper;
     private final String token;
 
     public RecruitmentSync(RecruitmentService service, ObjectMapper mapper,
                            @Value("${life.recruitment.token:}") String token) {
-        this.endpoint = System.getenv("LIFE_RECRUITMENT_URL");
         this.service = service;
         this.mapper = mapper;
         this.token = token;
@@ -32,13 +32,11 @@ public class RecruitmentSync {
     @Scheduled(initialDelay = 2000)
     @Scheduled(cron = "${life.recruitment.cron}", zone = "Asia/Shanghai")
     public void sync() {
-        if (token.isBlank() || endpoint == null || endpoint.isBlank()) return;
+        if (token.isBlank()) return;
         try {
             HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10))
                     .followRedirects(HttpClient.Redirect.NEVER).build();
-            URI source = URI.create(endpoint);
-            if (!"https".equalsIgnoreCase(source.getScheme()) || !"/api/recruitment".equals(source.getPath())) return;
-            HttpRequest request = HttpRequest.newBuilder(source).timeout(Duration.ofSeconds(25))
+            HttpRequest request = HttpRequest.newBuilder(SOURCE).timeout(Duration.ofSeconds(25))
                     .header("OAI-Sites-Authorization", "Bearer " + token).GET().build();
             var response = client.send(request, HttpResponse.BodyHandlers.ofByteArray());
             if (response.statusCode() != 200) {
